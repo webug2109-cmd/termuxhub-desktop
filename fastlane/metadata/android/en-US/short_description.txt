@@ -1,0 +1,1 @@
+A lightweight Android app that indexes Termux tools from metadata.
