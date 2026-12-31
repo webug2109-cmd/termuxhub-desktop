@@ -9,7 +9,16 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+/desktop/build
 /captures
 .externalNativeBuild
 .cxx
 /google-services.json
+*.log
+/dist
+*.AppImage
+*.deb
+*.msi
+*.exe
+*.zip
+SHA256SUMS

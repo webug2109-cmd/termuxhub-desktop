@@ -1,0 +1,256 @@
+package app.slab.ui.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.slab.domain.model.Tool
+import app.slab.install.CardCommandSet
+import app.slab.ui.catalog.Categories
+import app.slab.ui.theme.OutfitFamily
+import app.slab.ui.theme.PlexMonoFamily
+import app.slab.ui.theme.SlabTokens
+import kotlinx.coroutines.delay
+
+enum class CardFx { RANDOM, FLIP, SUCK, BURN, SHATTER, DROP }
+
+@Composable
+fun SlabToolCard(
+    tool: Tool,
+    selected: Boolean,
+    commands: CardCommandSet,
+    fx: CardFx,
+    onToggleSaved: () -> Unit,
+    onCopy: (String) -> Unit,
+    onOpened: () -> Unit,
+) {
+    val category = Categories.byCatalogName(tool.category)
+    var face by remember(tool.id) { mutableStateOf(true) }
+    var playing by remember(tool.id) { mutableStateOf<CardFx?>(null) }
+    val turn = remember { Animatable(0f) }
+    val scale = remember { Animatable(1f) }
+    val alpha = remember { Animatable(1f) }
+    val drop = remember { Animatable(0f) }
+
+    LaunchedEffect(playing) {
+        val effect = playing ?: return@LaunchedEffect
+        val chosen = if (effect == CardFx.RANDOM) {
+            listOf(CardFx.FLIP, CardFx.SUCK, CardFx.BURN, CardFx.SHATTER, CardFx.DROP).random()
+        } else effect
+        when (chosen) {
+            CardFx.FLIP, CardFx.RANDOM -> {
+                turn.animateTo(90f, tween(280))
+                face = false
+                turn.snapTo(-90f)
+                turn.animateTo(0f, tween(340))
+            }
+            CardFx.SUCK -> {
+                scale.animateTo(0.02f, tween(680))
+                alpha.animateTo(0f, tween(200))
+                face = false
+                scale.snapTo(1f)
+                alpha.snapTo(1f)
+            }
+            CardFx.BURN -> {
+                alpha.animateTo(0.15f, tween(700))
+                face = false
+                alpha.animateTo(1f, tween(260))
+            }
+            CardFx.SHATTER -> {
+                delay(280)
+                alpha.animateTo(0f, tween(640))
+                face = false
+                alpha.snapTo(1f)
+            }
+            CardFx.DROP -> {
+                drop.animateTo(128f, tween(680))
+                alpha.animateTo(0f, tween(200))
+                face = false
+                drop.snapTo(0f)
+                alpha.snapTo(1f)
+            }
+        }
+        playing = null
+        onOpened()
+    }
+
+    val rim = if (selected) category.color.copy(alpha = 0.85f).compositeOverWhite() else SlabTokens.Line
+    val shape = RoundedCornerShape(SlabTokens.CardRadius)
+    Box(
+        modifier = Modifier
+            .width(SlabTokens.CardWidth)
+            .height(SlabTokens.CardHeight)
+            .graphicsLayer {
+                rotationY = turn.value
+                scaleX = scale.value
+                scaleY = scale.value
+                this.alpha = alpha.value
+                translationY = drop.value
+                cameraDistance = 1100f
+            }
+            .shadow(if (selected) 18.dp else 8.dp, shape, ambientColor = category.color.copy(alpha = 0.35f), spotColor = category.color.copy(alpha = 0.35f))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(SlabTokens.CardTop, SlabTokens.CardMid, SlabTokens.CardBot)))
+            .border(1.5.dp, rim, shape)
+            .clickable(enabled = selected && face && playing == null) {
+                playing = fx
+            }
+            .padding(SlabTokens.CardPadding),
+    ) {
+        if (face) {
+            FrontFace(tool, category.color, onToggleSaved)
+        } else {
+            BackFace(tool, commands, onCopy) {
+                face = true
+            }
+        }
+        if (playing == CardFx.SHATTER || playing == CardFx.BURN) {
+            ShatterOrBurnOverlay(playing == CardFx.BURN)
+        }
+    }
+}
+
+@Composable
+private fun FrontFace(tool: Tool, accent: Color, onToggleSaved: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = tool.category.uppercase(),
+                color = accent,
+                fontSize = 11.sp,
+                letterSpacing = 1.8.sp,
+                fontFamily = OutfitFamily,
+                fontWeight = FontWeight.Medium,
+            )
+            Icon(
+                imageVector = if (tool.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                contentDescription = "Saved",
+                tint = if (tool.isFavorite) accent else SlabTokens.Muted,
+                modifier = Modifier.size(20.dp).clickable(onClick = onToggleSaved),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .clip(RoundedCornerShape(16.dp)),
+        ) {
+            ToolIllustration(tool.id, tool.name, accent)
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = tool.name,
+            color = SlabTokens.Ink,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = OutfitFamily,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = tool.description.ifBlank { "No description available" },
+            color = SlabTokens.Muted,
+            fontSize = 14.sp,
+            fontFamily = OutfitFamily,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 5,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.weight(1f))
+        Text("Open", color = SlabTokens.Ink, modifier = Modifier.align(Alignment.CenterHorizontally), fontFamily = OutfitFamily)
+    }
+}
+
+@Composable
+private fun BackFace(tool: Tool, commands: CardCommandSet, onCopy: (String) -> Unit, onFront: () -> Unit) {
+    var copied by remember { mutableStateOf("") }
+    LaunchedEffect(copied) {
+        if (copied.isNotBlank()) {
+            delay(1200)
+            copied = ""
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        Text(tool.name, color = SlabTokens.Ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFamily = OutfitFamily)
+        Spacer(Modifier.height(12.dp))
+        CommandBlock("Install", commands.install, copied, onCopy) { copied = it }
+        CommandBlock("Config", commands.config, copied, onCopy) { copied = it }
+        CommandBlock("Usage", commands.usage, copied, onCopy) { copied = it }
+        Spacer(Modifier.weight(1f))
+        TextButton(onClick = onFront, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text("Front", color = SlabTokens.Ink)
+        }
+    }
+}
+
+@Composable
+private fun CommandBlock(label: String, command: String, copied: String, onCopy: (String) -> Unit, mark: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = SlabTokens.Muted, fontFamily = OutfitFamily, fontSize = 12.sp)
+            TextButton(onClick = {
+                onCopy(command)
+                mark(command)
+            }) { Text(if (copied == command) "Copied" else "Copy", color = SlabTokens.Ink) }
+        }
+        Text(command.ifBlank { "—" }, color = SlabTokens.Ink, fontFamily = PlexMonoFamily, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun ShatterOrBurnOverlay(burn: Boolean) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(if (burn) SlabTokens.Ember.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.12f)),
+    )
+}
+
+private fun Color.compositeOverWhite(): Color = Color(
+    red = red * 0.85f + 0.15f,
+    green = green * 0.85f + 0.15f,
+    blue = blue * 0.85f + 0.15f,
+    alpha = 1f,
+)

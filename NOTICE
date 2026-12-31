@@ -1,0 +1,25 @@
+SLAB
+Cyph3r Kab4l edition
+
+Copyright (C) 2026 Cyph3r Kab4l (desktop port modifications)
+Copyright (C) maazm7d (original Termux Hub)
+
+This program is an unofficial desktop fork of Termux Hub:
+https://github.com/maazm7d/TermuxHub
+
+Modified on 2026-12-31.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, version 3.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+Upstream Termux Hub copyright and license notices are retained.
+The original Android application sources remain in app/.

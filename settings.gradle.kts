@@ -15,6 +15,13 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TermuxHub"
+rootProject.name = "Slab"
 
-include(":app")
+include(":desktop")
+
+val androidSdk = System.getenv("ANDROID_HOME")
+    ?: System.getenv("ANDROID_SDK_ROOT")
+val localProperties = file("local.properties")
+if (!androidSdk.isNullOrBlank() || localProperties.exists()) {
+    include(":app")
+}

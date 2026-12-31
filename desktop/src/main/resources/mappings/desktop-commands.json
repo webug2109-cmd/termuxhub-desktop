@@ -1,0 +1,93 @@
+{
+  "reviewedAt": "2026-12-31",
+  "reviewer": "Cyph3r Kab4l",
+  "notes": "Hand-reviewed mappings only. Original Termux commands are always shown. Desktop suggestions are copy-only and never executed by SLAB. Kali and Debian package names are listed separately. Windows suggestions are for a WSL Linux shell, not PowerShell.",
+  "wslSetupUrl": "https://learn.microsoft.com/windows/wsl/install",
+  "tools": {
+    "0111": {
+      "androidSpecific": true,
+      "reason": "Termux:X11 is an Android companion package and has no Kali, Debian, or WSL equivalent."
+    },
+    "0112": {
+      "androidSpecific": true,
+      "reason": "Termux:API talks to Android system APIs and has no desktop equivalent."
+    },
+    "0136": {
+      "debian": { "package": "lf", "commands": ["sudo apt install lf"] },
+      "kali": { "package": "lf", "commands": ["sudo apt install lf"] }
+    },
+    "0137": {
+      "debian": { "package": "nnn", "commands": ["sudo apt install nnn"] },
+      "kali": { "package": "nnn", "commands": ["sudo apt install nnn"] }
+    },
+    "0138": {
+      "debian": { "package": "micro", "commands": ["sudo apt install micro"] },
+      "kali": { "package": "micro", "commands": ["sudo apt install micro"] }
+    },
+    "0139": {
+      "debian": { "package": "cmus", "commands": ["sudo apt install cmus"] },
+      "kali": { "package": "cmus", "commands": ["sudo apt install cmus"] }
+    },
+    "0140": {
+      "debian": { "package": "calcurse", "commands": ["sudo apt install calcurse"] },
+      "kali": { "package": "calcurse", "commands": ["sudo apt install calcurse"] }
+    },
+    "0141": {
+      "debian": { "package": "htop", "commands": ["sudo apt install htop"] },
+      "kali": { "package": "htop", "commands": ["sudo apt install htop"] }
+    },
+    "0142": {
+      "debian": { "package": "bat", "commands": ["sudo apt install bat"] },
+      "kali": { "package": "bat", "commands": ["sudo apt install bat"] }
+    },
+    "0143": {
+      "debian": { "package": "w3m", "commands": ["sudo apt install w3m"] },
+      "kali": { "package": "w3m", "commands": ["sudo apt install w3m"] }
+    },
+    "0144": {
+      "debian": { "package": "newsboat", "commands": ["sudo apt install newsboat"] },
+      "kali": { "package": "newsboat", "commands": ["sudo apt install newsboat"] }
+    },
+    "0145": {
+      "debian": { "package": "ranger", "commands": ["sudo apt install ranger"] },
+      "kali": { "package": "ranger", "commands": ["sudo apt install ranger"] }
+    },
+    "0146": {
+      "debian": { "package": "fzf", "commands": ["sudo apt install fzf"] },
+      "kali": { "package": "fzf", "commands": ["sudo apt install fzf"] }
+    },
+    "0147": {
+      "debian": { "package": "moon-buggy", "commands": ["sudo apt install moon-buggy"] },
+      "kali": { "package": "moon-buggy", "commands": ["sudo apt install moon-buggy"] }
+    },
+    "0148": {
+      "debian": { "package": "nethack-console", "commands": ["sudo apt install nethack-console"] },
+      "kali": { "package": "nethack-console", "commands": ["sudo apt install nethack-console"] }
+    },
+    "0149": {
+      "debian": { "package": "angband", "commands": ["sudo apt install angband"] },
+      "kali": { "package": "angband", "commands": ["sudo apt install angband"] }
+    },
+    "0150": {
+      "debian": { "package": "nudoku", "commands": ["sudo apt install nudoku"] },
+      "kali": { "package": "nudoku", "commands": ["sudo apt install nudoku"] }
+    },
+    "0151": {
+      "debian": { "package": "nsnake", "commands": ["sudo apt install nsnake"] },
+      "kali": { "package": "nsnake", "commands": ["sudo apt install nsnake"] }
+    },
+    "0152": {
+      "debian": { "package": "bastet", "commands": ["sudo apt install bastet"] },
+      "kali": { "package": "bastet", "commands": ["sudo apt install bastet"] }
+    },
+    "0168": {
+      "debian": { "package": "ffuf", "commands": ["sudo apt install ffuf"] },
+      "kali": { "package": "ffuf", "commands": ["sudo apt install ffuf"] }
+    },
+    "0169": {
+      "debian": { "package": "gobuster", "commands": ["sudo apt install gobuster"] },
+      "kali": { "package": "gobuster", "commands": ["sudo apt install gobuster"] }
+    }
+  },
+  "androidCategories": ["Android Modding", "Android Security"]
+}
