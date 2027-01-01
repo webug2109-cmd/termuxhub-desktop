@@ -34,9 +34,10 @@ class AppContainer(
         .build()
 
     val snapshot = SnapshotStore(moshi)
+    val slabCatalog = app.slab.data.SlabCatalog(moshi)
     val database = SlabDatabase()
     val catalogApi: CatalogApi = buildApi(settings.catalogBaseUrl)
-    val catalog = CatalogRepository(database, catalogApi, snapshot)
+    val catalog = CatalogRepository(database, catalogApi, snapshot, slabCatalog)
     val hall = HallRepository(database, catalogApi, snapshot)
     val commands = CommandSuggestions(snapshot.mappings() ?: app.slab.data.remote.dto.CommandMappingsDto())
 

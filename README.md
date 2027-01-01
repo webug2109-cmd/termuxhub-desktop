@@ -14,7 +14,7 @@
   <a href="https://github.com/webug2109-cmd/termuxhub-desktop/releases"><img src="https://img.shields.io/github/v/release/webug2109-cmd/termuxhub-desktop" alt="Release"></a>
 </p>
 
-SLAB is a Compose Multiplatform desktop catalog for Windows and Linux (Kali/Debian). It reads the public Termux Hub metadata published by maazm7d and presents tools as a 3D card deck.
+SLAB is a Compose Multiplatform desktop catalog for Windows and Linux (Kali/Debian). The card deck uses SLAB's own 184-tool catalog. The project remains an unofficial desktop fork of Termux Hub by maazm7d, and the upstream Android sources, credit, and GPL-3.0 license stay in this repository.
 
 This project is **not** endorsed by maazm7d. Desktop port modifications dated **2026-12-31**. Desktop port credit: **Cyph3r Kab4l**.
 
@@ -22,12 +22,12 @@ This project is **not** endorsed by maazm7d. Desktop port modifications dated **
 
 ## Features
 
-- Full upstream catalog with search, category carousel, and Saved filter
+- 184-tool SLAB catalog with search, a 14-category carousel, and a Saved filter
 - Aerial 3D tool deck with Flip, Suck, Burn, Shatter, Drop, and Random open effects
-- Card fronts show each tool's upstream thumbnail, matched by tool id
-- Card back with the tool description, then Install, Config, and Usage copy actions
-- Original Termux commands plus reviewed Kali/Debian suggestions and WSL notes for Windows
-- Embedded terminal that runs a command only after explicit confirmation
+- Card fronts show the bundled setB image and the tool name on one line below it
+- Card backs show the description, then Install, Config, and Usage with Copy buttons and Kali, Windows, and Termux tabs
+- Interactive PTY terminal running the user shell on Linux, or PowerShell/WSL on Windows
+- Run in terminal pastes a command and executes it only after Enter
 - Hall of Fame and About, with GPL-3.0 and upstream credit
 - Offline metadata snapshot for first launch
 - Bundled JRE in release packages
@@ -40,9 +40,11 @@ Screenshots below are captured from the running app.
 
 ![SLAB card back](docs/screenshots/card-back.png)
 
+![SLAB terminal](docs/screenshots/terminal.png)
+
 ![SLAB about](docs/screenshots/about.png)
 
-Bundled thumbnail match against the pinned catalog: **179 matched, 0 unmatched**.
+SLAB catalog: **184 tools**. Bundled setB images: **184 matched, 0 unmatched**. Install fields verified against Debian, Kali, Termux, or winget-pkgs: **463 verified, 273 unverified**.
 
 ## Install
 

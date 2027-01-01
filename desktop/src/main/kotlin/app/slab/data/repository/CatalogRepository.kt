@@ -27,6 +27,7 @@ class CatalogRepository(
     private val db: SlabDatabase,
     private val api: CatalogApi,
     private val snapshot: SnapshotStore,
+    private val slabCatalog: app.slab.data.SlabCatalog,
 ) {
     private val log = LoggerFactory.getLogger(CatalogRepository::class.java)
     private val _status = MutableStateFlow(
@@ -39,17 +40,17 @@ class CatalogRepository(
     fun observeFavorites(): Flow<List<Tool>> = db.observeFavorites().map { rows -> rows.map { it.toDomain() } }
 
     suspend fun bootstrap() = withContext(Dispatchers.IO) {
-        if (db.toolCount() == 0) {
-            loadSnapshot()
-        } else {
-            _status.value = CatalogStatus(
-                source = CatalogSource.CACHE,
-                toolCount = db.toolCount(),
-                lastRefreshEpochMs = db.getMeta("last_refresh")?.toLongOrNull(),
-                offline = false,
-            )
-        }
-        refreshFromRemote()
+        loadSlabCatalog()
+    }
+
+    private fun loadSlabCatalog() {
+        db.replaceCatalog(slabCatalog.records())
+        _status.value = CatalogStatus(
+            source = CatalogSource.SNAPSHOT,
+            toolCount = db.toolCount(),
+            lastRefreshEpochMs = null,
+            offline = false,
+        )
     }
 
     suspend fun refreshFromRemote(): Boolean = withContext(Dispatchers.IO) {

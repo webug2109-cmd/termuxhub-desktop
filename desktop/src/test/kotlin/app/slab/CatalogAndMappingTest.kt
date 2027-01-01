@@ -27,6 +27,9 @@ class CatalogAndMappingTest {
         assertNotNull(dto)
         assertTrue(dto!!.tools.size >= 179)
         assertEquals("0001", dto.tools.first().id)
+        val slab = app.slab.data.SlabCatalog()
+        assertEquals(184, slab.file.tools.size)
+        assertEquals(184, slab.file.toolCount)
     }
 
     @Test
@@ -92,15 +95,29 @@ class CatalogAndMappingTest {
     }
 
     @Test
-    fun everyCatalogToolHasAMatchingBundledThumbnail() {
-        val json = javaClass.classLoader.getResource("metadata/metadata.json")!!.readText()
-        val dto = moshi.adapter(MetadataDto::class.java).fromJson(json)!!
-        val matched = dto.tools.count { tool ->
-            javaClass.classLoader.getResource("metadata/thumbnail/${tool.id}.webp") != null
+    fun everySlabToolHasAMatchingSetBImage() {
+        val slab = app.slab.data.SlabCatalog()
+        val matched = slab.file.tools.count { tool ->
+            javaClass.classLoader.getResource("cards/${tool.id}.png") != null
         }
-        val unmatched = dto.tools.size - matched
-        assertEquals(179, dto.tools.size)
-        assertEquals(179, matched)
-        assertEquals(0, unmatched)
+        assertEquals(184, slab.file.tools.size)
+        assertEquals(184, matched)
+        assertEquals(0, slab.file.tools.size - matched)
+    }
+
+    @Test
+    fun ptyRunsTheUserShellAndEchoesOutput() {
+        val session = app.slab.ui.components.PtySession(useWsl = false)
+        session.start()
+        session.write("echo SLAB_PTY_OK\n")
+        val deadline = System.currentTimeMillis() + 8000
+        val out = StringBuilder()
+        val buf = ByteArray(512)
+        while (System.currentTimeMillis() < deadline && !out.contains("SLAB_PTY_OK")) {
+            val n = session.read(buf)
+            if (n > 0) out.append(String(buf, 0, n))
+        }
+        session.close()
+        assertTrue(out.contains("SLAB_PTY_OK"), out.toString())
     }
 }

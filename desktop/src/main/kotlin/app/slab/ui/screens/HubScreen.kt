@@ -120,7 +120,6 @@ fun HubScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Text("Terminal", color = SlabTokens.Muted, modifier = Modifier.clickable { showTerminal = !showTerminal })
-                            Text("Hall of Fame", color = SlabTokens.Muted, modifier = Modifier.clickable(onClick = onHall))
                             Text("About", color = SlabTokens.Muted, modifier = Modifier.clickable(onClick = onAbout))
                         }
                         Text("${tools.size} tools", color = SlabTokens.Faint, fontSize = 12.sp)
@@ -190,6 +189,7 @@ fun HubScreen(
                                     tool = tool,
                                     selected = selected,
                                     commands = CardCommands.fromCatalog(tool.installCommand.orEmpty(), presentation),
+                                    slabTool = container.slabCatalog.byId[tool.id],
                                     fx = fx,
                                     catalogBaseUrl = container.catalogBaseUrl(),
                                     cardWidth = cardWidth,
@@ -200,20 +200,24 @@ fun HubScreen(
                                         DesktopActions.copyToClipboard(it)
                                         onCopied("Copied")
                                     },
+                                    onRunInTerminal = { command ->
+                                        pendingCommand = command
+                                        showTerminal = true
+                                    },
                                     onOpened = { line = 1 },
                                 )
                             }
                         }
                     }
-                    if (showTerminal) {
-                        TerminalPanel(
-                            output = terminalOut,
+                    if (showTerminal || container.launch.overlay == "terminal") {
+                        app.slab.ui.components.EmbeddedTerminal(
+                            pendingPaste = pendingCommand,
                             useWsl = useWsl,
                             onToggleWsl = {
                                 useWsl = !useWsl
                                 container.updateSettings { it.copy(useWsl = useWsl) }
                             },
-                            onRequestRun = { pendingCommand = it },
+                            onPasteConsumed = { pendingCommand = null },
                         )
                     }
                 }
@@ -221,20 +225,6 @@ fun HubScreen(
         }
     }
 
-    pendingCommand?.let { command ->
-        AlertDialog(
-            onDismissRequest = { pendingCommand = null },
-            title = { Text("Run this command?") },
-            text = { Text(command, fontFamily = PlexMonoFamily) },
-            confirmButton = {
-                TextButton(onClick = {
-                    terminalOut = runCatching { ShellSession.runConfirmed(command, useWsl) }.getOrElse { it.message ?: "Failed" }
-                    pendingCommand = null
-                }) { Text("Run") }
-            },
-            dismissButton = { TextButton(onClick = { pendingCommand = null }) { Text("Cancel") } },
-        )
-    }
 }
 
 @Composable

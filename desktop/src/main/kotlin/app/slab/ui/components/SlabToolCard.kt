@@ -59,6 +59,7 @@ fun SlabToolCard(
     tool: Tool,
     selected: Boolean,
     commands: CardCommandSet,
+    slabTool: app.slab.data.SlabTool?,
     fx: CardFx,
     catalogBaseUrl: String,
     cardWidth: Dp = SlabTokens.CardWidth,
@@ -66,6 +67,7 @@ fun SlabToolCard(
     startOnBack: Boolean = false,
     onToggleSaved: () -> Unit,
     onCopy: (String) -> Unit,
+    onRunInTerminal: (String) -> Unit,
     onOpened: () -> Unit,
 ) {
     val category = Categories.byCatalogName(tool.category)
@@ -144,7 +146,7 @@ fun SlabToolCard(
         if (face) {
             FrontFace(tool, category.color, catalogBaseUrl, onToggleSaved)
         } else {
-            BackFace(tool, commands, onCopy) {
+            BackFace(tool, commands, slabTool, onCopy, onRunInTerminal) {
                 face = true
             }
         }
@@ -214,14 +216,30 @@ private fun FrontFace(tool: Tool, accent: Color, catalogBaseUrl: String, onToggl
 }
 
 @Composable
-private fun BackFace(tool: Tool, commands: CardCommandSet, onCopy: (String) -> Unit, onFront: () -> Unit) {
+private fun BackFace(
+    tool: Tool,
+    commands: CardCommandSet,
+    slabTool: app.slab.data.SlabTool?,
+    onCopy: (String) -> Unit,
+    onRunInTerminal: (String) -> Unit,
+    onFront: () -> Unit,
+) {
     var copied by remember { mutableStateOf("") }
+    var osTab by remember { mutableStateOf(if (app.slab.platform.detectOs() == app.slab.platform.OsFamily.WINDOWS) "Windows" else "Kali") }
     LaunchedEffect(copied) {
         if (copied.isNotBlank()) {
             delay(1200)
             copied = ""
         }
     }
+    val platform = when (osTab) {
+        "Windows" -> slabTool?.windows
+        "Termux" -> slabTool?.termux
+        else -> slabTool?.kali
+    }
+    val install = platform?.install?.ifBlank { platform.wslInstall ?: platform.note ?: "Unverified" } ?: commands.install
+    val config = slabTool?.config?.ifBlank { "No verified config command." } ?: commands.config
+    val usage = slabTool?.usage?.ifBlank { commands.usage } ?: commands.usage
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(
             text = tool.description.ifBlank { "No description available" },
@@ -229,15 +247,32 @@ private fun BackFace(tool: Tool, commands: CardCommandSet, onCopy: (String) -> U
             fontSize = 13.sp,
             fontFamily = OutfitFamily,
             modifier = Modifier.fillMaxWidth(),
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(8.dp))
-        CommandBlock("Install", commands.install, copied, onCopy) { copied = it }
-        CommandBlock("Config", commands.config, copied, onCopy) { copied = it }
-        CommandBlock("Usage", commands.usage, copied, onCopy) { copied = it }
-        commands.kali?.let { CommandBlock("Suggested for Kali", it, copied, onCopy) { copied = it } }
-        commands.debian?.let { CommandBlock("Suggested for Debian", it, copied, onCopy) { copied = it } }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Kali", "Windows", "Termux").forEach { tab ->
+                Text(
+                    tab,
+                    color = if (osTab == tab) SlabTokens.Bg else SlabTokens.Ink,
+                    modifier = Modifier
+                        .background(if (osTab == tab) SlabTokens.White else Color.Transparent, RoundedCornerShape(999.dp))
+                        .clickable { osTab = tab }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    fontSize = 12.sp,
+                )
+            }
+        }
+        if (platform != null && !platform.verified) {
+            Text(platform.note ?: "Unverified", color = SlabTokens.Faint, fontSize = 11.sp)
+        }
+        CommandBlock("Install", install, copied, onCopy) { copied = it }
+        CommandBlock("Config", config, copied, onCopy) { copied = it }
+        CommandBlock("Usage", usage, copied, onCopy) { copied = it }
+        if (install.isNotBlank() && install != "Unverified") {
+            TextButton(onClick = { onRunInTerminal(install) }) {
+                Text("Run in terminal", color = SlabTokens.Ink)
+            }
+        }
         TextButton(onClick = onFront, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text("Front", color = SlabTokens.Ink)
         }

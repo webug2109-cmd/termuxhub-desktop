@@ -25,14 +25,8 @@ fun ToolThumbnail(
     catalogBaseUrl: String,
     modifier: Modifier = Modifier,
 ) {
-    val remoteUrl = catalogBaseUrl.trimEnd('/') + "/metadata/thumbnail/$toolId.webp"
-    val bundled = remember(toolId) { bundledThumbnailFile(toolId) }
-    var remoteFailed by remember(toolId) { mutableStateOf(false) }
-    val model: Any? = when {
-        !remoteFailed -> remoteUrl
-        bundled != null -> bundled.toFile()
-        else -> null
-    }
+    val bundled = remember(toolId) { bundledCardFile(toolId) }
+    val model: Any? = bundled?.toFile()
 
     Box(modifier.background(Color(0xFF07070A)), contentAlignment = Alignment.Center) {
         if (model != null) {
@@ -41,9 +35,7 @@ fun ToolThumbnail(
                 contentDescription = "Tool thumbnail",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
-                onError = {
-                    if (!remoteFailed && bundled != null) remoteFailed = true
-                },
+                onError = { },
             )
         } else {
             ThumbnailFallback()
@@ -61,14 +53,14 @@ private fun ThumbnailFallback() {
     }
 }
 
-private fun bundledThumbnailFile(toolId: String): java.nio.file.Path? {
+private fun bundledCardFile(toolId: String): java.nio.file.Path? {
     val bytes = Thread.currentThread().contextClassLoader
-        .getResourceAsStream("metadata/thumbnail/$toolId.webp")
+        .getResourceAsStream("cards/$toolId.png")
         ?.use { it.readBytes() }
         ?: return null
-    val dir = AppPaths.cacheDir.resolve("thumbnails")
+    val dir = AppPaths.cacheDir.resolve("cards")
     Files.createDirectories(dir)
-    val file = dir.resolve("$toolId.webp")
+    val file = dir.resolve("$toolId.png")
     if (!Files.exists(file) || Files.size(file) != bytes.size.toLong()) {
         Files.write(file, bytes)
     }
