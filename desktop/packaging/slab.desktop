@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SLAB
+Comment=Unofficial desktop fork of Termux Hub by maazm7d. Cyph3r Kab4l edition.
+Exec=Slab
+Icon=slab
+Terminal=false
+Categories=Utility;
+StartupWMClass=Slab
+Keywords=Termux;catalog;tools;

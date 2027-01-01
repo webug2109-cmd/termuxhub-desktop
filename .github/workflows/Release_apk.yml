@@ -1,0 +1,10 @@
+name: Upstream Android APK release (disabled)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Android APK release builds are disabled in the SLAB fork."

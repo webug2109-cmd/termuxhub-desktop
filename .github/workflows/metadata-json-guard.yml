@@ -1,0 +1,10 @@
+name: Upstream metadata JSON guard (disabled)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Metadata JSON guard from upstream is disabled in the SLAB fork."

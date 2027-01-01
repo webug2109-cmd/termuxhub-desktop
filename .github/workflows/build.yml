@@ -1,0 +1,10 @@
+name: Upstream Android debug build (disabled)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Android APK builds from upstream Termux Hub are disabled in the SLAB fork."

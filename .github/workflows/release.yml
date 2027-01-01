@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Linux packages
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot dpkg desktop-file-utils wget file
+      - name: Build deb and distributable
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :desktop:packageDeb :desktop:createDistributable --stacktrace
+      - name: Build AppImage
+        run: bash desktop/packaging/build-appimage.sh
+      - name: Collect Linux artifacts
+        run: |
+          mkdir -p dist
+          find desktop/build/compose/binaries -name '*.deb' -exec cp {} dist/ \;
+          cp desktop/build/compose/binaries/main/appimage/Slab-x86_64.AppImage dist/ || true
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifacts
+          path: dist/*
+
+  windows:
+    name: Windows packages
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build MSI and portable ZIP
+        shell: bash
+        run: |
+          ./gradlew :desktop:packageMsi :desktop:createDistributable --stacktrace
+          mkdir -p dist
+          find desktop/build/compose/binaries -name '*.msi' -exec cp {} dist/Slab.msi \;
+          DIST_DIR=$(find desktop/build/compose/binaries/main -type d -name 'app' | head -n 1)
+          if [ -z "$DIST_DIR" ]; then
+            DIST_DIR=$(find desktop/build/compose/binaries -type d -name 'Slab' | head -n 1)
+          fi
+          powershell -Command "Compress-Archive -Path '${DIST_DIR}/*' -DestinationPath 'dist/Slab-portable.zip'"
+          ls dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: dist/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            SLAB ${{ github.ref_name }} — Cyph3r Kab4l edition.
+
+            Unofficial desktop fork of Termux Hub by maazm7d:
+            https://github.com/maazm7d/TermuxHub
+
+            Licensed under GPL-3.0. Corresponding source is this repository at the tagged commit.
+            Upstream base commit: ea14f7fd1549af6428696d018b47c0ceccee32d4

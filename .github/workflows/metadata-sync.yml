@@ -1,0 +1,10 @@
+name: Upstream metadata synchronization (disabled)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "This fork reads maazm7d's live catalog and does not rewrite upstream metadata."
