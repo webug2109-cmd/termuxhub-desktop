@@ -87,5 +87,20 @@ class CatalogAndMappingTest {
         val commands = app.slab.install.CardCommands.fromCatalog("pkg install htop", presentation)
         assertEquals("pkg install htop", commands.install)
         assertEquals("sudo apt install htop", commands.config)
+        assertEquals("sudo apt install htop", commands.debian)
+        assertEquals("sudo apt install htop", commands.kali)
+    }
+
+    @Test
+    fun everyCatalogToolHasAMatchingBundledThumbnail() {
+        val json = javaClass.classLoader.getResource("metadata/metadata.json")!!.readText()
+        val dto = moshi.adapter(MetadataDto::class.java).fromJson(json)!!
+        val matched = dto.tools.count { tool ->
+            javaClass.classLoader.getResource("metadata/thumbnail/${tool.id}.webp") != null
+        }
+        val unmatched = dto.tools.size - matched
+        assertEquals(179, dto.tools.size)
+        assertEquals(179, matched)
+        assertEquals(0, unmatched)
     }
 }

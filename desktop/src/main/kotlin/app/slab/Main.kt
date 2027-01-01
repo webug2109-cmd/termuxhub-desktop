@@ -22,7 +22,7 @@ fun main(args: Array<String>) {
             onCloseRequest = ::exitApplication,
             title = Brand.WINDOW_TITLE,
             icon = painterResource("icons/slab.png"),
-            state = rememberWindowState(width = 1440.dp, height = 960.dp),
+            state = rememberWindowState(width = 1440.dp, height = 980.dp),
         ) {
             setSingletonImageLoaderFactory { context ->
                 ImageLoader.Builder(context)

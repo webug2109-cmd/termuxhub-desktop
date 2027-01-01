@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -57,12 +60,16 @@ fun SlabToolCard(
     selected: Boolean,
     commands: CardCommandSet,
     fx: CardFx,
+    catalogBaseUrl: String,
+    cardWidth: Dp = SlabTokens.CardWidth,
+    cardHeight: Dp = SlabTokens.CardHeight,
+    startOnBack: Boolean = false,
     onToggleSaved: () -> Unit,
     onCopy: (String) -> Unit,
     onOpened: () -> Unit,
 ) {
     val category = Categories.byCatalogName(tool.category)
-    var face by remember(tool.id) { mutableStateOf(true) }
+    var face by remember(tool.id, startOnBack) { mutableStateOf(!startOnBack) }
     var playing by remember(tool.id) { mutableStateOf<CardFx?>(null) }
     val turn = remember { Animatable(0f) }
     val scale = remember { Animatable(1f) }
@@ -115,8 +122,8 @@ fun SlabToolCard(
     val shape = RoundedCornerShape(SlabTokens.CardRadius)
     Box(
         modifier = Modifier
-            .width(SlabTokens.CardWidth)
-            .height(SlabTokens.CardHeight)
+            .width(cardWidth)
+            .height(cardHeight)
             .graphicsLayer {
                 rotationY = turn.value
                 scaleX = scale.value
@@ -135,7 +142,7 @@ fun SlabToolCard(
             .padding(SlabTokens.CardPadding),
     ) {
         if (face) {
-            FrontFace(tool, category.color, onToggleSaved)
+            FrontFace(tool, category.color, catalogBaseUrl, onToggleSaved)
         } else {
             BackFace(tool, commands, onCopy) {
                 face = true
@@ -148,7 +155,7 @@ fun SlabToolCard(
 }
 
 @Composable
-private fun FrontFace(tool: Tool, accent: Color, onToggleSaved: () -> Unit) {
+private fun FrontFace(tool: Tool, accent: Color, catalogBaseUrl: String, onToggleSaved: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -158,6 +165,9 @@ private fun FrontFace(tool: Tool, accent: Color, onToggleSaved: () -> Unit) {
                 letterSpacing = 1.8.sp,
                 fontFamily = OutfitFamily,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
             Icon(
                 imageVector = if (tool.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
@@ -166,39 +176,39 @@ private fun FrontFace(tool: Tool, accent: Color, onToggleSaved: () -> Unit) {
                 modifier = Modifier.size(20.dp).clickable(onClick = onToggleSaved),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(180.dp)
+                .weight(1f)
                 .clip(RoundedCornerShape(16.dp)),
         ) {
-            ToolIllustration(tool.id, tool.name, accent)
+            ToolThumbnail(tool.id, catalogBaseUrl, Modifier.fillMaxSize())
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = tool.name,
             color = SlabTokens.Ink,
-            fontSize = 24.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.SemiBold,
+            fontFamily = OutfitFamily,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = tool.description.ifBlank { "No description available" },
+            color = SlabTokens.Muted,
+            fontSize = 13.sp,
             fontFamily = OutfitFamily,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = tool.description.ifBlank { "No description available" },
-            color = SlabTokens.Muted,
-            fontSize = 14.sp,
-            fontFamily = OutfitFamily,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-            maxLines = 5,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(6.dp))
         Text("Open", color = SlabTokens.Ink, modifier = Modifier.align(Alignment.CenterHorizontally), fontFamily = OutfitFamily)
     }
 }
@@ -212,13 +222,22 @@ private fun BackFace(tool: Tool, commands: CardCommandSet, onCopy: (String) -> U
             copied = ""
         }
     }
-    Column(Modifier.fillMaxSize()) {
-        Text(tool.name, color = SlabTokens.Ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFamily = OutfitFamily)
-        Spacer(Modifier.height(12.dp))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Text(
+            text = tool.description.ifBlank { "No description available" },
+            color = SlabTokens.Ink,
+            fontSize = 13.sp,
+            fontFamily = OutfitFamily,
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(8.dp))
         CommandBlock("Install", commands.install, copied, onCopy) { copied = it }
         CommandBlock("Config", commands.config, copied, onCopy) { copied = it }
         CommandBlock("Usage", commands.usage, copied, onCopy) { copied = it }
-        Spacer(Modifier.weight(1f))
+        commands.kali?.let { CommandBlock("Suggested for Kali", it, copied, onCopy) { copied = it } }
+        commands.debian?.let { CommandBlock("Suggested for Debian", it, copied, onCopy) { copied = it } }
         TextButton(onClick = onFront, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text("Front", color = SlabTokens.Ink)
         }
@@ -227,15 +246,22 @@ private fun BackFace(tool: Tool, commands: CardCommandSet, onCopy: (String) -> U
 
 @Composable
 private fun CommandBlock(label: String, command: String, copied: String, onCopy: (String) -> Unit, mark: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = SlabTokens.Muted, fontFamily = OutfitFamily, fontSize = 12.sp)
+            Text(label, color = SlabTokens.Muted, fontFamily = OutfitFamily, fontSize = 11.sp)
             TextButton(onClick = {
                 onCopy(command)
                 mark(command)
-            }) { Text(if (copied == command) "Copied" else "Copy", color = SlabTokens.Ink) }
+            }) { Text(if (copied == command) "Copied" else "Copy", color = SlabTokens.Ink, fontSize = 12.sp) }
         }
-        Text(command.ifBlank { "—" }, color = SlabTokens.Ink, fontFamily = PlexMonoFamily, fontSize = 12.sp)
+        Text(
+            command.ifBlank { "—" },
+            color = SlabTokens.Ink,
+            fontFamily = PlexMonoFamily,
+            fontSize = 11.sp,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

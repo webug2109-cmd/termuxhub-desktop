@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -94,14 +94,13 @@ fun HubScreen(
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp, vertical = 18.dp),
+                .padding(start = 28.dp, end = 28.dp, top = 10.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Image(
                 painter = painterResource("brand/slab-logo.png"),
                 contentDescription = "SLAB",
-                modifier = Modifier.fillMaxWidth(0.62f).height(120.dp),
+                modifier = Modifier.fillMaxWidth(0.72f).height(150.dp),
                 contentScale = ContentScale.Fit,
             )
             when (val ui = state) {
@@ -176,27 +175,35 @@ fun HubScreen(
                         Text("No tools match this filter", color = SlabTokens.Muted, modifier = Modifier.padding(40.dp))
                     } else {
                         val safe = index.coerceIn(0, tools.lastIndex)
-                        AerialDeck(tools, safe, onIndexChange = { index = it }) { tool, selected ->
-                            val presentation = container.commands.present(tool.id, tool.category, tool.installCommand.orEmpty(), app.slab.Brand.WSL_SETUP)
-                            SlabToolCard(
-                                tool = tool,
-                                selected = selected,
-                                commands = CardCommands.fromCatalog(tool.installCommand.orEmpty(), presentation),
-                                fx = fx,
-                                onToggleSaved = { viewModel.toggleFavorite(tool.id) },
-                                onCopy = {
-                                    DesktopActions.copyToClipboard(it)
-                                    onCopied("Copied")
-                                },
-                                onOpened = { line = 1 },
-                            )
+                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                            val cardHeight = ((maxHeight - 8.dp) / 1.08f).coerceAtMost(SlabTokens.CardHeight).coerceAtLeast(240.dp)
+                            val cardWidth = (cardHeight * (SlabTokens.CardWidth / SlabTokens.CardHeight)).coerceAtMost(maxWidth * 0.42f)
+                            AerialDeck(
+                                tools = tools,
+                                index = safe,
+                                onIndexChange = { index = it },
+                                cardHeight = cardHeight,
+                                modifier = Modifier.fillMaxSize(),
+                            ) { tool, selected ->
+                                val presentation = container.commands.present(tool.id, tool.category, tool.installCommand.orEmpty(), app.slab.Brand.WSL_SETUP)
+                                SlabToolCard(
+                                    tool = tool,
+                                    selected = selected,
+                                    commands = CardCommands.fromCatalog(tool.installCommand.orEmpty(), presentation),
+                                    fx = fx,
+                                    catalogBaseUrl = container.catalogBaseUrl(),
+                                    cardWidth = cardWidth,
+                                    cardHeight = cardHeight,
+                                    startOnBack = selected && container.launch.overlay == "card-back",
+                                    onToggleSaved = { viewModel.toggleFavorite(tool.id) },
+                                    onCopy = {
+                                        DesktopActions.copyToClipboard(it)
+                                        onCopied("Copied")
+                                    },
+                                    onOpened = { line = 1 },
+                                )
+                            }
                         }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text("Terminal", color = SlabTokens.Muted, modifier = Modifier.clickable { showTerminal = !showTerminal })
-                        Text("Hall of Fame", color = SlabTokens.Muted, modifier = Modifier.clickable(onClick = onHall))
-                        Text("About", color = SlabTokens.Muted, modifier = Modifier.clickable(onClick = onAbout))
                     }
                     if (showTerminal) {
                         TerminalPanel(

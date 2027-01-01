@@ -29,6 +29,7 @@ fun AerialDeck(
     index: Int,
     onIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    cardHeight: androidx.compose.ui.unit.Dp = 512.dp,
     card: @Composable (tool: Tool, selected: Boolean) -> Unit,
 ) {
     if (tools.isEmpty()) return
@@ -38,7 +39,7 @@ fun AerialDeck(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(530.dp)
+            .height(cardHeight * 1.08f)
             .pointerInput(tools.size, safeIndex) {
                 detectHorizontalDragGestures(
                     onDragEnd = {

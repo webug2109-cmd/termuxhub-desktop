@@ -4,6 +4,8 @@ data class CardCommandSet(
     val install: String,
     val config: String,
     val usage: String,
+    val debian: String? = null,
+    val kali: String? = null,
 )
 
 object CardCommands {
@@ -28,6 +30,8 @@ object CardCommands {
             install = installLines.joinToString("\n").ifBlank { install.trim() },
             config = config,
             usage = usageLines.joinToString("\n").ifBlank { lines.lastOrNull().orEmpty() },
+            debian = presentation.debian?.commands?.joinToString("\n"),
+            kali = presentation.kali?.commands?.joinToString("\n"),
         )
     }
 }

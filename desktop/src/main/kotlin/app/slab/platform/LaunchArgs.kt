@@ -34,6 +34,9 @@ object LaunchArgs {
                     i += 2
                     continue
                 }
+                "--card-back" -> {
+                    overlay = "card-back"
+                }
                 else -> {
                     if (toolId == null) {
                         toolId = parseToolUrl(arg)

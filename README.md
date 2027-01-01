@@ -1,7 +1,7 @@
 # SLAB
 
 <p align="center">
-  <img src="desktop/src/main/resources/brand/slab-logo.png" alt="SLAB" width="520" />
+  <img src="desktop/src/main/resources/brand/slab-logo.png" alt="SLAB" width="640" />
 </p>
 
 <p align="center">
@@ -24,7 +24,8 @@ This project is **not** endorsed by maazm7d. Desktop port modifications dated **
 
 - Full upstream catalog with search, category carousel, and Saved filter
 - Aerial 3D tool deck with Flip, Suck, Burn, Shatter, Drop, and Random open effects
-- Card back with Install, Config, and Usage copy actions
+- Card fronts show each tool's upstream thumbnail, matched by tool id
+- Card back with the tool description, then Install, Config, and Usage copy actions
 - Original Termux commands plus reviewed Kali/Debian suggestions and WSL notes for Windows
 - Embedded terminal that runs a command only after explicit confirmation
 - Hall of Fame and About, with GPL-3.0 and upstream credit
@@ -37,7 +38,11 @@ Screenshots below are captured from the running app.
 
 ![SLAB main deck](docs/screenshots/hub.png)
 
+![SLAB card back](docs/screenshots/card-back.png)
+
 ![SLAB about](docs/screenshots/about.png)
+
+Bundled thumbnail match against the pinned catalog: **179 matched, 0 unmatched**.
 
 ## Install
 
